@@ -722,17 +722,17 @@ The LCOFI handler, running in privilege mode _x_, should follow the guidance bel
 ** Because LCOFIs are used for Zihpm counter overflows as well, the handler may simply write all 1s to `__x__countinhibit`.
 . Read `scountovf` and service overflowed counters, then clear the associated counter overflow bits.
 ** If `scountovf`[1]=1, there is a PDIS record to be collected.
-*** If `mpdisctl`.MEM=0, software can read the PDIS Sample Data registers <<dataregs>> to collect the record.
-*** If `mpdisctl`.MEM=1, follow the guidance in <<ambendis>> to ensure internally buffered records are flushed.  Step 1 above suffices for disabling the data source.  Software can then read the PDIS Memory Buffer (<<membuff>>) to collect the record.
+*** If `__x__pdisctl`.MEM=0, software can read the PDIS Sample Data registers <<dataregs>> to collect the record.
+*** If `__x__pdisctl`.MEM=1, follow the guidance in the "Enabling and Disabling" section of the Ssamb chapter in the https://github.com/riscv/self-hosted-trace/releases[Self-hosted Trace Specification] to ensure internally buffered records are flushed.  Step 1 above suffices for disabling the data source.  Software can then read the PDIS Memory Buffer (<<membuff>>) to collect the record.
 ** Software may optionally collect other sample state, such as call-stack history.
-** Clear `mpdisctl`.OF
+** Clear `__x__pdisctl`.OF
 . Clear `__x__ip`.LCOFI
-. If `mpdisctl`.MEM=1 and `spdisambcs`.EN was cleared in step 2, follow the guidance in <<ambendis>> to re-enable it.
+. If `__x__pdisctl`.MEM=1 and `spdisambcs`.EN was cleared in step 2, follow the guidance in the "Enabling and Disabling" section of the Ssamb chapter in the https://github.com/riscv/self-hosted-trace/releases[Self-hosted Trace Specification] to re-enable it.
 . Clear `__x__countinhibit`[1]
 
 === LAMBI Record Collection
 
-See <<lambi-handling>> for general guidance on handling LAMBIs.  Below is additional, PDIS-specific guidance for a LAMBI handler running in privilege mode _x_.
+See the "Handling Local Asynchronous Memory Buffer Interrupts" section of the Ssamb chapter in the https://github.com/riscv/self-hosted-trace/releases[Self-hosted Trace Specification] for general guidance on handling LAMBIs.  Below is additional, PDIS-specific guidance for a LAMBI handler running in privilege mode _x_.
 
 In step 1, if `spdisambcs`.BMI=1, inhibiting the PDIS counter by setting `__x__countinhibit[1]`=1 serves to disable the PDIS data source.
 
