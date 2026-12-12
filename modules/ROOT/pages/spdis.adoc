@@ -614,7 +614,7 @@ The `time` value should be captured as closely as possible to the time the sampl
 [[pdisadr1]]
 === PDIS Address1 (pdisadr1)
 
-If at least one virtual address, aside from the PC, is captured for this sample, it is held in pdisadr1.  Capturing an address (aside from PC) is optional; `mpdisctl`.ADR1V is set to 1 when a virtual address is captured for this sample, and set to 0 when no address is captured or when pdisadr1 is not implemented.
+If at least one virtual address, aside from the PC, is captured for this sample, it is held in pdisadr1.  Capturing an address (aside from PC) is optional; `pdishdrev`.ADR1V is set to 1 when a virtual address is captured for this sample, and set to 0 when no address is captured or when pdisadr1 is not implemented.
 
 If the record's FLUSHED bit is set, pdisadr1 optionally holds the PC of the instruction that caused the flush.  For a mispredict flush, pdisadr1 the PC of the branch or jump that mispredicted.  For a memory ordering violation flush, pdisadr1 is the PC of the load that incurred the violation.  For other flush sources, the value is implementation-defined.
 
@@ -625,7 +625,7 @@ If the instruction was not flushed and is an indirect control transfer, which im
 [[pdisadr2]]
 === PDIS Address2 (pdisadr2)
 
-If an additional address is captured for this sample, aside from the PC and pdisadr1, it is held in pdisadr2.  Capturing a second address (aside from PC) is optional; `mpdisctl`.ADR2V is set to 1 when a second address is captured for this sample, and set to 0 when no second address is captured or when pdisadr2 is not implemented.
+If an additional address is captured for this sample, aside from the PC and pdisadr1, it is held in pdisadr2.  Capturing a second address (aside from PC) is optional; `pdishdrev`.ADR2V is set to 1 when a second address is captured for this sample, and set to 0 when no second address is captured or when pdisadr2 is not implemented.
 
 If the record's FLUSHED bit is set, and the sampled instruction performs an explicit memory access, pdisadr2 may hold the data virtual address of the access.
 
@@ -638,7 +638,7 @@ If the instruction was not flushed and the instruction is of type load, store, o
 
 NOTE: _A physical address or guest physical address written to pdisadr2 is shifted right by 2 bits to accommodate addresses wider than the current XLEN. The Sv32 page-based virtual-memory scheme described in Section 12.3 supports 34-bit physical addresses for RV32, so pdisadr2 must support addresses wider than XLEN for RV32. This shift-by-2 encoding of physical and guest physical addresses matches the encoding of physical addresses in PMP address registers (Section 3.7) and in page table entries (Section 12.3, Section 12.4, Section 12.5, and Section 12.6).  If the least-significant two bits are needed, these bits are the same as the least-significant two bits of the virtual address in pdisadr1._
 
-If an implementation does not support capturing physical addresses, `mpidsctl`.PA must be hardwired to 0.  If an implementation does not support capturing guest-physical addresses, `vspdisctl`.PA must be hardwired to 0.
+If an implementation does not support capturing physical addresses, `mpdisctl`.PA must be hardwired to 0.  If an implementation does not support capturing guest-physical addresses, `vspdisctl`.PA must be hardwired to 0.
 
 If the instruction was not flushed, the instruction is of type control transfer, and `mpdisctl`.EPT=1, pdisadr2 holds the target of the prior control transfer instruction.
 
@@ -660,8 +660,8 @@ NOTE: _For some filtering configurations, such as sampling only select control t
 
 Samples can be discarded if a selected latency value does not exceed a chosen threshold.  The `spdisfilter` register is used to select the latency value, and the threshold.  The sample is only qualified if
 
-* `spdislatthread`.INV=0 and selected latency >= `spdisfilter`.THRESH; or
-* `spdislatthread`.INV=1 and selected latency < `spdisfilter`.THRESH.
+* `spdisfilter`.INV=0 and selected latency >= `spdisfilter`.THRESH; or
+* `spdisfilter`.INV=1 and selected latency < `spdisfilter`.THRESH.
 
 NOTE: _When selecting a latency value for filtering that counts until the sampled instruction retires (i.e., Total latency or Oldest latency), the latency value used in the comparison may be smaller than the value reported in the record.  This is because a precise LCOFI may require some setup time in order to avoid skid, and hence the comparison may occur some fixed number of cycles before retirement._
 
